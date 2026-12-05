@@ -49,3 +49,11 @@ _ Éetudiant : veut modifier sa note ou lire celle des autres (il a un compte l�
 | 1 | Intégrité des notes | API |
 | 2 | Comptes et mots de passe | Connexion, e-mail |
 | 3 | Confidentialité de la session | Réseau, DNS |
+
+## Validation
+
+- Le navigateur bloque une note de 25 grâce à `max="20"` (message « La valeur doit être inférieure ou égale à 20 »).
+- Après suppression de l'attribut `max` dans l'inspecteur, le navigateur accepte et envoie 25.
+- Avec curl (compte enseignant), `POST /api/notes` avec `valeur: 25` renvoie **400** : c'est l'API qui refuse vraiment, en indiquant le champ fautif.
+
+Conclusion : la validation HTML5 améliore l'expérience mais ne protège pas. Toute règle doit être revérifiée côté serveur.
