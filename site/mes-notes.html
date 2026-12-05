@@ -1,21 +1,41 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="UTF-8">
-<title>Mes notes — Notes de l'étudiant</title>
-</head>
-<body>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Mes notes — Notes de l'étudiant</title>
+		<link rel="stylesheet" href="style.css">
+	</head>
+	<body>
+		<header class="barre">
+			<p class="logo">Mes notes</p>
+			<nav>
+				<a href="mes-notes.html">Mes notes</a>
+				<a href="moyenne.html">Ma moyenne</a>
+				<a href="saisie.html">Espace enseignant</a>
+			</nav>
+		</header>
+		<main>
+			<p id="message" role="status"></p>
 <h1>Mes notes</h1>
-<ul>
-<li>Mathématique: 12</li>
-<li>Physique: 11</li>
-<li>Chimie: 10</li>
-</ul>
-<h1>Liens</h1>
-<ul>
-<li><a href="index.html">accueil</a></li>
-<li><a href="moyenne.html">Ma moyenne</a></li>
-<li><a href="saisie.html">Espace enseignant</a></li>
-</ul>
-</body>
+			<section id="cartes">
+				<article class="carte">
+					<h2>Mathématique</h2>
+					<p>12/20</p>
+					<time datetime="2026-11-10">10/11/2026</time>
+				</article>
+				<article class="carte">
+					<h2>Physique</h2>
+					<p>11/20</p>
+					<time datetime="2026-11-12">12/11/2026</time>
+				</article>
+				<article class="carte">
+					<h2>Chimie</h2>
+					<p class="insuffisant">8/20 (insuffisant)</p>
+					<time datetime="2026-11-15">15/11/2026</time>
+				</article>
+			</section>
+		</main>
+		<footer>FST — Master sécurité — 2026</footer>
+	</body>
 </html>

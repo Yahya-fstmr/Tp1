@@ -1,0 +1,48 @@
+:root { --fond: #f6f4ef; --texte: #16213a; --accent: #b4521c; --carte: #ffffff; }
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Téléphone (375 px) d'abord */
+body {
+  margin: 0; font-family: system-ui, sans-serif;
+  background: var(--fond); color: var(--texte); min-height: 100vh;
+  display: grid; grid-template-rows: auto 1fr auto; /* en-tête, contenu, pied collé en bas */
+}
+
+.barre {
+  display: flex; flex-direction: column; gap: 8px; /* menu sous le logo */
+  padding: 12px 16px; background: var(--texte); color: #fff;
+}
+.logo { margin: 0; font-weight: 700; font-size: 1.25rem; }
+.barre nav { display: flex; flex-wrap: wrap; gap: 16px; }
+.barre a { color: #fff; }
+
+main { padding: 16px; }
+footer { padding: 12px 16px; text-align: center; font-size: 0.9rem; }
+
+#cartes {
+  display: grid; gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.carte {
+  background: var(--carte); border-radius: 12px; padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.carte h2 { margin-top: 0; font-size: 1.1rem; }
+
+form { display: grid; gap: 8px; max-width: 480px; } /* un champ par ligne */
+input, select, textarea, button {
+  width: 100%; min-height: 44px; padding: 8px; font: inherit; /* taille d'un doigt */
+}
+textarea { min-height: 96px; }
+button {
+  background: var(--accent); color: #fff; border: 0;
+  border-radius: 8px; cursor: pointer;
+}
+
+.insuffisant { color: #c0152f; font-weight: 700; }
+
+/* Ordinateur : un seul @media */
+@media (min-width: 768px) {
+  .barre { flex-direction: row; justify-content: space-between; align-items: center; }
+  main { padding: 24px 32px; }
+}

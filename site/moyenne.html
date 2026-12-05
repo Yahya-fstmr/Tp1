@@ -1,19 +1,26 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<title>Mes notes — Moyenne et
-résultat</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes notes — Ma moyenne</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Moyenne et
-résultat</h1>
-<p>Moyenne: 11</p>
-<h1>Liens</h1>
-<ul>
-<li><a href="index.html">accueil</a></li>
-<li><a href="mes-notes.html">Mes notes</a></li>
-<li><a href="saisie.html">Espace enseignant</a></li>
-</ul>
+  <header class="barre">
+    <p class="logo">Mes notes</p>
+    <nav>
+      <a href="mes-notes.html">Mes notes</a>
+      <a href="moyenne.html">Ma moyenne</a>
+      <a href="saisie.html">Espace enseignant</a>
+    </nav>
+  </header>
+  <main>
+    <p id="message" role="status"></p>
+    <h1>Ma moyenne</h1>
+    <p id="moyenne"></p>
+    <p id="resultat"></p>
+  </main>
+  <footer>FST — Master sécurité — 2026</footer>
 </body>
 </html>
