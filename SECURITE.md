@@ -71,11 +71,17 @@ POST /api/notes avec {"etudiantId":3,"matiereId":1,"valeur":20} → 403 « Rése
 
 ![](assets/4.png)
 
+![](assets/5.png)
+
+
 
 sans jeton, puis avec un jeton tronqué de 5 caractères → 401 « Jeton absent, invalide ou expiré » dans les deux cas. Le même message est renvoyé, ce qui ne donne aucune indication à un attaquant. 
 
 
-![](assets/5.png)
+![](assets/6.png)
+
+![](assets/7.png)
+
 
 
 la charge du jeton décodée est {"sub":3,"role":"etudiant","exp":1796439842}. J'ai remplacé etudiant par enseignant, ré-encodé en Base64URL et gardé l'en-tête et la signature d'origine. L'appel à /api/etudiants renvoie 401. Pourquoi l'API refuse ce jeton, et rôle de la troisième partie ? La troisième partie est la signature : un HMAC calculé avec la clé secrète du serveur sur « en-tête.charge ». À chaque requête, le serveur recalcule la signature à partir de la charge reçue et la compare à celle du jeton. Comme j'ai modifié la charge, la signature attendue est différente de celle que j'ai gardée. Sans la clé secrète, je ne peux pas produire une signature valide. Remarque : la charge d'un JWT est seulement encodée, pas chiffrée, donc lisible par tous ; on n'y met aucune donnée secrète.
