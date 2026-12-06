@@ -50,6 +50,45 @@ _ Éetudiant : veut modifier sa note ou lire celle des autres (il a un compte l�
 | 2 | Comptes et mots de passe | Connexion, e-mail |
 | 3 | Confidentialité de la session | Réseau, DNS |
 
+## Ce que l'API fournie refuse
+
+![](assets/1.png)
+
+GET /api/notes?etudiant=4 → 200. L'API ignore le filtre et renvoie uniquement mes 4 notes (toutes etudiantId 3) : la réponse a la même taille (427 octets) et le même ETag que /api/notes. L'API se défend bien : aucune donnée d'un autre étudiant n'est visible.
+
+
+![](assets/2.png)
+
+
+GET /api/notes/10 → 404 « Note introuvable ». L'API se défend, et ne confirme même pas l'existence de la note d'un autre étudiant (on n'a pas un 403 qui révélerait qu'elle existe).
+
+
+![](assets/3.png)
+
+
+POST /api/notes avec {"etudiantId":3,"matiereId":1,"valeur":20} → 403 « Réservé aux enseignants ». L'API se défend : l'écriture de notes est protégée par le rôle.
+
+
+![](assets/4.png)
+
+![](assets/5.png)
+
+
+
+sans jeton, puis avec un jeton tronqué de 5 caractères → 401 « Jeton absent, invalide ou expiré » dans les deux cas. Le même message est renvoyé, ce qui ne donne aucune indication à un attaquant. 
+
+
+![](assets/6.png)
+
+![](assets/7.png)
+
+
+
+la charge du jeton décodée est {"sub":3,"role":"etudiant","exp":1796439842}. J'ai remplacé etudiant par enseignant, ré-encodé en Base64URL et gardé l'en-tête et la signature d'origine. L'appel à /api/etudiants renvoie 401. Pourquoi l'API refuse ce jeton, et rôle de la troisième partie ? La troisième partie est la signature : un HMAC calculé avec la clé secrète du serveur sur « en-tête.charge ». À chaque requête, le serveur recalcule la signature à partir de la charge reçue et la compare à celle du jeton. Comme j'ai modifié la charge, la signature attendue est différente de celle que j'ai gardée. Sans la clé secrète, je ne peux pas produire une signature valide. Remarque : la charge d'un JWT est seulement encodée, pas chiffrée, donc lisible par tous ; on n'y met aucune donnée secrète.
+
+
+
+=======
 ## Validation
 
 - Le navigateur bloque une note de 25 grâce à `max="20"` (message « La valeur doit être inférieure ou égale à 20 »).
