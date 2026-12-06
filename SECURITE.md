@@ -96,3 +96,12 @@ la charge du jeton décodée est {"sub":3,"role":"etudiant","exp":1796439842}. J
 - Avec curl (compte enseignant), `POST /api/notes` avec `valeur: 25` renvoie **400** : c'est l'API qui refuse vraiment, en indiquant le champ fautif.
 
 Conclusion : la validation HTML5 améliore l'expérience mais ne protège pas. Toute règle doit être revérifiée côté serveur.
+
+## XSS
+
+- **Charge utilisée** : `<img src=x onerror="alert('Jeton volé : ' + sessionStorage.getItem('jeton'))">`, publiée comme commentaire par un compte enseignant pour etudiant1 (note n° 84).
+- **Victime** : l'étudiant qui lit ses notes (etudiant1), car le script s'exécute dans son navigateur.
+- **Ce qui a été volé** : son jeton JWT, lu dans `sessionStorage` (identité valable environ une heure).
+- **Cause** : `notes.js` insérait le champ `commentaire`, renvoyé tel quel par l'API, avec `innerHTML` (commit vulnérable : `ab7762b`).
+- **Correction** : construction de chaque carte avec `createElement` et `textContent`, plus aucun `innerHTML` avec une donnée de l'API (commit qui corrige : `39082cd`).
+- **Protection** : à l'affichage (échappement), pas dans l'API ; compléments possibles : en-tête `Content-Security-Policy` et limite de longueur côté serveur.
