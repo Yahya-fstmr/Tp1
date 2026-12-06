@@ -103,5 +103,5 @@ Conclusion : la validation HTML5 améliore l'expérience mais ne protège pas. T
 - **Victime** : l'étudiant qui lit ses notes (etudiant1), car le script s'exécute dans son navigateur.
 - **Ce qui a été volé** : son jeton JWT, lu dans `sessionStorage` (identité valable environ une heure).
 - **Cause** : `notes.js` insérait le champ `commentaire`, renvoyé tel quel par l'API, avec `innerHTML` (commit vulnérable : `ab7762b`).
-- **Correction** : construction de chaque carte avec `createElement` et `textContent`, plus aucun `innerHTML` avec une donnée de l'API (commit qui corrige : `39082cd`).
+- **Correction** : construction de chaque carte avec `createElement` et `textContent`, plus aucun `innerHTML` avec une donnée de l'API (commit qui corrige : `39082cb`).
 - **Protection** : à l'affichage (échappement), pas dans l'API ; compléments possibles : en-tête `Content-Security-Policy` et limite de longueur côté serveur.
