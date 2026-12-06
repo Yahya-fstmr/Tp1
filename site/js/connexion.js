@@ -17,6 +17,6 @@ form.addEventListener("submit", async (e) => {
     location.href =
       donnees.utilisateur.role === "enseignant" ? "saisie.html" : "mes-notes.html";
   } catch (err) {
-    message.textContent = err.message;   // textContent, jamais innerHTML
+    message.textContent = err.message;   // textContent
   }
 });
