@@ -104,3 +104,66 @@ Conclusion : la validation HTML5 améliore l'expérience mais ne protège pas. T
 - **Cause** : `notes.js` insérait le champ `commentaire`, renvoyé tel quel par l'API, avec `innerHTML` (commit vulnérable : `ab7762b`).
 - **Correction** : construction de chaque carte avec `createElement` et `textContent`, plus aucun `innerHTML` avec une donnée de l'API (commit qui corrige : `39082cb`).
 - **Protection** : à l'affichage (échappement), pas dans l'API ; compléments possibles : en-tête `Content-Security-Policy` et limite de longueur côté serveur.
+
+## Temps réel
+
+### Risque
+`EventSource` ne permet pas d'envoyer l'en-tête `Authorization`, le jeton passe
+donc dans l'adresse (`/api/flux?jeton=…`). Quiconque lit cette adresse peut
+réutiliser le jeton et agir au nom de l'étudiant jusqu'à son expiration.
+Test : avec le jeton copié du terminal de l'API, `curl` sur `/api/notes`
+répond `200 OK` et affiche les notes, sans mot de passe.
+
+### Endroits où l'adresse peut être enregistrée
+- les journaux du serveur (constaté dans le terminal de l'API) ;
+- les journaux des intermédiaires qui voient l'URL (reverse proxy, CDN, proxy
+  d'entreprise qui déchiffre HTTPS) ;
+- les outils de supervision et de collecte de journaux, et leurs sauvegardes ;
+- l'onglet Réseau et les fichiers HAR exportés ou partagés.
+
+HTTPS protège l'adresse pendant le transport, mais pas dans les journaux.
+
+### Solutions
+1. **Cookie `HttpOnly`, `Secure` et `SameSite`** : le navigateur l'envoie avec la
+   requête, le jeton n'est plus dans l'URL et JavaScript ne peut pas le lire.
+   Il faut aussi se protéger contre le CSRF. Si le site et l'API sont sur des
+   origines différentes, il faut `withCredentials: true` et un CORS adapté.
+2. **Ticket à usage unique** : le front demande un ticket avec `Authorization`,
+   puis ouvre `/api/flux?ticket=…`. Le ticket expire en quelques secondes et
+   est détruit après usage : sa copie dans un journal ne sert plus à rien.
+   Pour se reconnecter, le front doit demander un nouveau ticket.
+
+## XSS
+
+### XSS stockée côté serveur (releve.jsp)
+- Faille : le commentaire était affiché avec `${n.commentaire}`, sans échappement.
+- Test : commentaire `<img src=x onerror="alert('XSS')">`. Le script s'exécute
+  à chaque affichage du relevé.
+- Risque : exécuter du code dans le navigateur de chaque personne qui consulte
+  la page (actions en son nom, vol de données affichées).
+- Correction : `<c:out value="${n.commentaire}"/>`, qui échappe le HTML.
+
+## Injection SQL
+
+**Route :** `GET /api/notes?etudiant=…`
+
+**Cause :** le paramètre était collé dans la requête SQL (`Statement`).
+
+| Charge | Ce qu'elle a révélé |
+|---|---|
+| `abc` | message d'erreur avec la requête, la table, les colonnes et la base H2 |
+| `3 OR 1=1` | les notes de tous les étudiants |
+| `0 UNION SELECT 1,2,3,4,CURRENT_USER` | l'utilisateur de la base : `SA` (administrateur) |
+
+**Correction :** `PreparedStatement` avec `?` dans `NoteDao`, `Integer.parseInt`
+(400 si invalide) et message d'erreur neutre.
+
+**Commit qui corrige :** (à compléter)
+
+## Notre API : reste à faire
+
+- Aucun jeton n'est vérifié : un appel anonyme reçoit `200` au lieu de `401`.
+- N'importe qui peut lire les notes de n'importe quel étudiant en changeant `etudiant`.
+- N'importe qui peut ajouter une note par `POST /releve` : il faut réserver
+  cette action à l'enseignant (`403` sinon).
+- Le formulaire n'a pas de protection contre le CSRF, à prévoir avec l'authentification.

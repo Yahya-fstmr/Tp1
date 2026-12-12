@@ -57,3 +57,25 @@ echo "Code attendu: 201 | Code obtenu: $code_obtenu"
 
 code_obtenu=$(curl -s -o /dev/null -w "%{http_code}" -X PATCH "$B/api/notes/1" -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"valeur": 12,"etudiantId":9}')
 echo "Code attendu: 200 | Code obtenu: $code_obtenu"
+
+# ===== API Java (port 8080) =====
+B2=http://localhost:8080
+
+# verifier "description" code_attendu arguments_curl...
+verifier() {
+  local nom="$1" attendu="$2" obtenu
+  shift 2
+  obtenu=$(curl -s -o /dev/null -w "%{http_code}" "$@")
+  if [ "$obtenu" = "$attendu" ]; then r="OK"; else r="ECHEC"; fi
+  echo "$r  attendu=$attendu obtenu=$obtenu  $nom"
+}
+
+verifier "GET matieres"              200 "$B2/api/matieres"
+verifier "GET notes etudiant=3"      200 "$B2/api/notes?etudiant=3"
+verifier "GET notes etudiant=abc"    400 "$B2/api/notes?etudiant=abc"
+verifier "injection OR 1=1"          400 --get "$B2/api/notes" --data-urlencode "etudiant=3 OR 1=1"
+verifier "injection UNION"           400 --get "$B2/api/notes" --data-urlencode "etudiant=0 UNION SELECT 1,2,3,4,CURRENT_USER"
+verifier "GET releve etudiant=3"     200 "$B2/releve?etudiant=3"
+verifier "acces direct a la JSP"     404 "$B2/WEB-INF/releve.jsp"
+verifier "POST note = 25"            400 -d "etudiant=3&matiereId=1&valeur=25" "$B2/releve"
+verifier "POST note correcte"        302 -d "etudiant=3&matiereId=1&valeur=15" "$B2/releve"
