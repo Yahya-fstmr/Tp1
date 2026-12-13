@@ -167,3 +167,16 @@ HTTPS protège l'adresse pendant le transport, mais pas dans les journaux.
 - N'importe qui peut ajouter une note par `POST /releve` : il faut réserver
   cette action à l'enseignant (`403` sinon).
 - Le formulaire n'a pas de protection contre le CSRF, à prévoir avec l'authentification.
+
+## API Spring
+
+Ce que le framework protège :
+- injection SQL : paramètres liés et conversion de type ;
+- validation des entrées avec @Valid ;
+- affectation de masse : seuls les champs des records sont acceptés ;
+- erreurs en JSON, sans trace Java dans les cas testés.
+
+Ce qui manque encore :
+- authentification : un POST /api/notes sans jeton répond 201 ;
+- contrôle des droits (enseignant / étudiant) ;
+- vérification que l'étudiant existe (etudiantId 999 accepté).

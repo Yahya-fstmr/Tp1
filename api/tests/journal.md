@@ -147,3 +147,54 @@ Dans le dossier webapps/ de Tomcat (version 10.1 ou plus récente) :
 cp target/mes-notes-api-1.0.war /chemin/vers/tomcat/webapps/
 
 Tomcat le décompresse et le déploie automatiquement, avec la configuration par défaut. L'application est alors accessible sous /mes-notes-api-1.0/, ou à la racine / si vous renommez le fichier ROOT.war.
+
+## TP 7
+
+### Étape 0
+- Le serveur Tomcat est embarqué dans l'application (dépendance Maven), plus besoin de lancer Jetty.
+- @SpringBootApplication = @SpringBootConfiguration + @EnableAutoConfiguration + @ComponentScan.
+- application.properties : nom de l'application ; port 8081 ; base H2 en mémoire ; tables créées au démarrage et supprimées à l'arrêt ; SQL affiché ; data.sql exécuté après la création des tables. La classe Base est remplacée par datasource.url (connexion) et ddl-auto (tables).
+
+### Étape 1
+- Constructeur protected : JPA crée un objet vide puis remplit ses champs.
+- Différences avec Base : colonne code, NOT NULL, clé étrangère, bigint, float(53) au lieu de DECIMAL(4,2).
+- etudiant_id et matiere_id : conversion en snake_case ; matiere_id = attribut + clé primaire.
+- @ManyToOne : colonne matiere_id obligatoire et clé étrangère. Les données sont perdues à la relance.
+
+### Étape 2
+- Spring Data JPA crée l'implémentation au démarrage (findByEtudiantIdd fait échouer le démarrage).
+- Le JPQL parle des entités et attributs, le SQL des tables et colonnes. :id est un paramètre lié : pas d'injection.
+
+### Étape 3
+- L'objet vient du conteneur Spring : injection de dépendances.
+- Dans mr.fst.autre : 404, car le paquet n'est pas parcouru.
+- Plus besoin d'écrire la connexion, le SQL, la boucle sur le ResultSet ni la conversion JSON.
+
+### Étape 4
+- Renvoyer l'entité remplace matiereId par l'objet matiere : contrat non respecté et risque de fuite de données.
+- Couches : contrôleurs (web), service (métier), repositories (données), entités (modèle), records (DTO).
+
+### Étape 5
+- POST 201 (Location: /api/notes/6), PATCH 200, DELETE 204.
+- L'update vient du dirty checking au commit de la transaction. Sans @Transactional, rien n'est enregistré.
+- etudiantId est ignoré par le PATCH, comme dans l'API fournie.
+
+### Étape 6
+- Spring refuse "3 OR 1=1" en convertissant le paramètre en Long. En String, il n'y aurait pas d'injection avec un paramètre lié, mais un risque d'erreur 500.
+
+### Étape 7
+- 3 select avant, 1 avec JOIN FETCH. 30 notes et 30 matières : 31 requêtes.
+- EAGER : chargé tout de suite ; LAZY : à la demande. @ManyToOne : EAGER ; @OneToMany : LAZY.
+
+### Étape 8
+| Tâche | TP 6 | TP 7 |
+|---|---|---|
+| Choisir la méthode | conteneur (@WebServlet, doGet) | Spring (@GetMapping...) |
+| Convertir les paramètres | notre code | Spring |
+| Connexion | notre code | Spring (pool) |
+| SQL | notre code | Hibernate / Spring Data |
+| JSON | notre code (Gson) | Spring (Jackson) |
+| Validation | des if | @Valid |
+| Transaction | aucune gestion explicite | @Transactional |
+
+Lignes Java : api/java 314, api/spring 358 (la version Spring fait plus de choses).
