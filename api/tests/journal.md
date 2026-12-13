@@ -125,7 +125,6 @@ Vous obtenez un 404. Le conteneur interdit l'accès direct à WEB-INF. On y plac
 
 Avec ${n.commentaire}, l'alerte s'affiche : ${…} n'échappe pas le HTML. Avec <c:out>, le texte s'affiche tel quel et rien ne s'exécute.
 
-Le fichier que je vous ai donné utilise déjà <c:out>. Pour observer la faille, remettez temporairement ${n.commentaire}, testez, puis corrigez.
 
 4. Avec JSF, que n'écrirait-on plus à la main ?
 
