@@ -25,6 +25,15 @@ Les comptes de test utilisés viennent du README de l'API fournie (adresses en f
 
 ## TP 6
 
+### Étape 0
+
+- Car le projet est une application web
+- Parce que jakarta.servlet-api est nécessaire et elle est déjà fournie par le serveur au moment de l'exécution, et les deux dépendances JSTL sont disponible pour compilé et éxecuter l'application qui 'est de scope compile.jakarta.servlet-api est fouurniré par le serveur Jetty et les deux autres bibliothèques sont fouurnirés par l'application web.
+
+### Étape 1
+
+- La règle une note inférieure à 10 est insuffisante est placée dans le fichier modele-notes.js et le texte (insuffisant) est placé dans le fichier vue-notes.js.Ils sont aux endroits différents car le première est liè au fonctionnement ou logique et le deuxième à l'affichage.
+
 ### Étape 2
 
 1.Non, Le tri est fait par l'API : grâce au jeton, elle sait qui écoute chaque flux et n'envoie la note qu'à l'étudiant concerné. Votre front ne filtre rien, il ajoute tout ce qu'il reçoit.C'est pour la confidentialité.
