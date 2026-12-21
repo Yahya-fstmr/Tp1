@@ -1,0 +1,31 @@
+
+/* ===== Page des décisions ===== */
+.filtre { margin: 1rem 0; }
+.filtre select { max-width: 100%; }
+
+.grille-reclamations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+.carte-reclamation {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.carte-reclamation h2 { margin-top: 0; font-size: 1.1rem; }
+.carte-reclamation dt { font-weight: bold; }
+.carte-reclamation dd { margin: 0 0 .5rem 0; }
+.carte-reclamation .champ { margin-bottom: .75rem; }
+.carte-reclamation label { display: block; margin-bottom: .25rem; }
+.carte-reclamation select,
+.carte-reclamation input,
+.carte-reclamation textarea,
+.carte-reclamation button { width: 100%; box-sizing: border-box; font: inherit; }
+.erreur-champ { display: block; color: #b00020; font-size: .9rem; min-height: 1em; }
+.message { margin: .5rem 0; }
+.message.succes { color: #1b5e20; }
+.message.erreur { color: #b00020; }
